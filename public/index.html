@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auth website</title>
+    <script>
+        async function signup() {
+
+            const res = await fetch("http://localhost:3000/signup", {
+                method: "post",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    username: document.getElementById("signup_username").value,
+                    password: document.getElementById("signup_password").value
+                })
+            }
+            )
+            const json = await res.json()
+            alert("you are signed up: " + json.message)
+        }
+
+        async function signin() {
+            const res = await fetch("http://localhost:3000/signin", {
+                method: "post",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    username: document.getElementById("signup_username").value,
+                    password: document.getElementById("signup_password").value
+                })
+            })
+            const json = await res.json()
+            localStorage.setItem("authorization", json.token)
+            alert("you are signed in. Token stored in localStorage")
+        }
+
+        async function getUserInformation() {
+            const res = await fetch("http://localhost:3000/me",{
+                method: "get",
+                headers: {authorization: localStorage.getItem("authorization")}
+            })
+            const json  = await res.json()
+            document.getElementById("info").innerHTML = json.message
+        }
+        getUserInformation()
+
+        function logout() {
+            localStorage.removeItem("authorization");
+        }
+    </script>
+</head>
+<body>
+    <div><input type="text" id="signup_username" placeholder="User name" />
+    <input type="text" id="signup_password" placeholder="Password" />
+    <button onclick="signup()">Sign Up</button></div>
+    <div><input type="text" id="signin_username" placeholder="User name" />
+    <input type="text" id="signin_password" placeholder="Password" />
+    <button onclick="signin()">Sign In</button></div>
+    <div>Info: <div id="info"></div></div>
+    <button onclick="logout()">logout</button>
+</body>
+</html>
